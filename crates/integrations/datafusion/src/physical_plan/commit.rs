@@ -47,7 +47,7 @@ pub(crate) struct IcebergCommitExec {
     input: Arc<dyn ExecutionPlan>,
     schema: ArrowSchemaRef,
     count_schema: ArrowSchemaRef,
-    plan_properties: PlanProperties,
+    plan_properties: Arc<PlanProperties>,
 }
 
 impl IcebergCommitExec {
@@ -59,7 +59,7 @@ impl IcebergCommitExec {
     ) -> Self {
         let count_schema = Self::make_count_schema();
 
-        let plan_properties = Self::compute_properties(Arc::clone(&count_schema));
+        let plan_properties = Arc::new(Self::compute_properties(Arc::clone(&count_schema)));
 
         Self {
             table,
@@ -133,7 +133,7 @@ impl ExecutionPlan for IcebergCommitExec {
         self
     }
 
-    fn properties(&self) -> &PlanProperties {
+    fn properties(&self) -> &Arc<PlanProperties> {
         &self.plan_properties
     }
 
